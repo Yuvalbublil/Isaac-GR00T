@@ -44,6 +44,13 @@ class EagleBackbone(torch.nn.Module):
             assert load_bf16, "nvidia/Eagle-Block2A-2B-v2 requires bfloat16 by default"
             eagle_path = os.path.join(os.path.dirname(__file__), "nvidia", "Eagle-Block2A-2B-v2")
             config = AutoConfig.from_pretrained(eagle_path, trust_remote_code=True)
+            # Propagate flash_attention_2 to sub-configs so Eagle3VL's Qwen3
+            # assertion (config.text_config._attn_implementation == "flash_attention_2") passes.
+            if use_flash_attention:
+                for sub in ("text_config", "vision_config"):
+                    sub_cfg = getattr(config, sub, None)
+                    if sub_cfg is not None:
+                        sub_cfg._attn_implementation = "flash_attention_2"
             self.model = AutoModel.from_config(config, trust_remote_code=True)
         else:
             raise ValueError(f"Model {model_name} not supported")

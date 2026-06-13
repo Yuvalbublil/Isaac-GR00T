@@ -413,6 +413,7 @@ class Gr00tN1d6(PreTrainedModel):
 
     config_class = Gr00tN1d6Config
     supports_gradient_checkpointing = True
+    _supports_flash_attn_2 = True
 
     def __init__(
         self,
